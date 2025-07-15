@@ -8,8 +8,9 @@ import { useForm } from "react-hook-form"
 import useUserStore from "../stores/userStores"
 import { getUser } from "../api/authApi"
 import { getSingleProduct } from "../api/productApi"
-import { getProductInInventory, getlocation } from "../api/inventoryApi"
+import { getProductInInventory, getlocation, updateInventory } from "../api/inventoryApi"
 import { getCustomerByPhone } from "../api/customerApi"
+import { createOrder } from "../api/orderApi"
 
 
 function Sale() {
@@ -47,16 +48,13 @@ function Sale() {
 
     const fetchStockProduct = async (products) => {
         const newData = [];
+        // console.log(products)
 
         for (const product of products) {
             try {
-                // const locationId = await getlocation(token ,location )
-                // console.log('locationStore', location)
-                // console.log('locationId', locationId.data?.name)
-                // console.log('locationId', locationId.data?.id)
-
                 const result = await getProductInInventory(token, location, product.id);
-                console.log('result', result.totalStock);
+                // console.log(result)
+                // console.log('result', result.totalStock);
 
                 if (product.productId !== result.productId) {
                     console.warn("Mismatch productId between product and result");
@@ -75,6 +73,8 @@ function Sale() {
             } catch (error) {
                 console.error(`Error fetching stock for product ${product.id}:`, error?.response?.data?.error || error.message);
                 toast.error(`${product.productName || 'this product'} 'Not found in stock'`);
+                setItems((prevItems) => prevItems.filter((i) => i.id !== product.id));
+
             }
         }
 
@@ -90,7 +90,14 @@ function Sale() {
             console.log(error)
         }
     }
-
+    const fetchUser = async () => {
+        try {
+            const customer = await getCustomerByPhone(token, phoneNumber)
+            setCustomer(customer)
+        } catch (error) {
+            console.log(error)
+        }
+    }
     function countDuplicates(arr, key) {
         return arr.reduce((acc, item) => {
             const itemKey = item[key];
@@ -153,18 +160,9 @@ function Sale() {
     const hdlCheckOut = async () => {
         const user = await getUser(token)
         const locationId = await getlocation(token, location)
-        console.log(productsWithStock)
+        console.log('productsWithStock', productsWithStock)
 
-        //         "quantity": 3,
-        // "unitPrice": 500.00, ///
-        // "itemCostPriceAtSale": 300.00,
-        // "itemDiscountAmount": 50.00, //
-        // "itemTaxAmount": 0.00, // ให้ Backend คำนวณ
-        // "itemGrandTotal": 0.00, // ให้ Backend คำนวณ
-        // "staffId": 4,
-        // "inventoryId": 15,
-        // "productId": 10
-        const sentData = {
+        const orderData = {
             orderDate: new Date(),
             orderType: "WALK_IN",
             totalAmount: subtotal,
@@ -177,53 +175,36 @@ function Sale() {
             customerId: customer.data?.id || 1,
             paymentMethodId: payment,
             orderItem: productsWithStock.map((item) => {
-
-                // const itemSubtotal = item.unitPrice * item.quantity;
-                // const itemTaxAmount = (itemSubtotal - item.itemDiscountAmount) * taxRate;
-                // const itemGrandTotal = itemSubtotal - item.itemDiscountAmount + itemTaxAmount;
-
                 return {
-                    //  item
-
                     quantity: item.count,
                     unitPrice: item.price,
-
                     itemDiscountAmount: item.discount || 0,
-                    itemTaxAmount: calculateTax((item.count * item.price) - item.discount || 0),
+                    itemTaxAmount: calculateTax((item.count * item.price) - (item.discount || 0)).toFixed(2),
+                    inventoryId: item.inventoryId,
+                    productId: item.id,
+                    itemCostPriceAtSale: item.nearestLot?.costPriceAtBatch || 0,
+                    itemGrandTotal: ((item.count * item.price) - (item.discount || 0)),
 
-                    // itemCostPriceAtSale: item.itemCostPriceAtSale,
-
-
-
-
-                    // itemGrandTotal: itemGrandTotal,
-                    // staffId: data.staffId,
-                    // inventoryId: item.inventoryId,
-                    // productId: item.productId,
                 };
             }),
         }
-        console.log('sentData', sentData)
+        try {
+            // create order
+            await createOrder(token , orderData)
+        
+            // adjust stock ???? ตัดหน้าบ้านไม่น่าถูก น่าจะต้องส่งจำนวนไปตัดหลังบ้าน
+            // for( const item of productsWithStock){
+            //     await updateInventory( token ,item.inventoryId ,  {quantity : item.count}) 
+            // }
+            toast.success("Created Order")
+            setProductsWithStock([])
+            setItems([])
+            setCustomer({})
+            setReceiveCash('')
+        } catch (error) {
+            console.log(error)
+        }
     }
-
-
-    // useEffect(() => {
-    //     const run = async () => {
-    //         if (readBarcode && readBarcode.trim() !== "") {
-    //             await fetchSingleProduct(readBarcode);
-    //             SetReadBarcode("");
-    //             setInputBarcodeNumber("")
-
-    //             const duplicated = countDuplicates(items, "id");
-    //             console.log('duplicated', duplicated)
-    //             const stockData = await fetchStockProduct(duplicated);
-
-    //             setProductsWithStock(stockData);
-    //         }
-    //     };
-
-    //     run();
-    // }, [readBarcode]);
 
     useEffect(() => {
         const run = async () => {
@@ -241,7 +222,6 @@ function Sale() {
         const run = async () => {
 
             const duplicated = countDuplicates(items, "id");
-            console.log('duplicated', duplicated)
             const stockData = await fetchStockProduct(duplicated);
 
             setProductsWithStock(stockData);
@@ -348,7 +328,7 @@ function Sale() {
 
                                                 <td>
                                                     <input className="border w-9 h-8 rounded-sm text-center"
-                                                        value={item.discount}
+                                                        value={item.discount ?? ''}
                                                         onChange={(e) =>
                                                             hdlDiscountChange(item.id, e.target.value)
                                                         }
