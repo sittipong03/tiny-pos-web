@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form"
 import useUserStore from "../stores/userStores"
 import { getUser } from "../api/authApi"
 import { getSingleProduct } from "../api/productApi"
-import { getProductInInventory, getlocation, updateInventory } from "../api/inventoryApi"
+import { getProductInInventory, getLocationByName, updateInventory } from "../api/inventoryApi"
 import { getCustomerByPhone } from "../api/customerApi"
 import { createOrder } from "../api/orderApi"
 
@@ -159,7 +159,7 @@ function Sale() {
 
     const hdlCheckOut = async () => {
         const user = await getUser(token)
-        const locationId = await getlocation(token, location)
+        const locationId = await getLocationByName(token, location)
         console.log('productsWithStock', productsWithStock)
 
         const orderData = {

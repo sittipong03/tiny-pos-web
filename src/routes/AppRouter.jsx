@@ -26,7 +26,7 @@ const userRouter = createBrowserRouter([
         children: [
             {index : true , element: <Sale />},
             {path: '/customer', element: <Customer/> },
-            {path: '/category', element: <Category/> },
+            // {path: '/category', element: <Category/> },
             {path: '/inventory', element: <Inventory/> },
             {path: '/user', element: <UserManagement/> },
             {path: '*', element: <Navigate to="/" /> }
@@ -43,7 +43,7 @@ const adminRouter = createBrowserRouter([
         children: [
             {index : true , element: <Sale />},
             {path: '/customer', element: <Customer/> },
-            {path: '/category', element: <Category/> },
+            // {path: '/category', element: <Category/> },
             {path: '/inventory', element: <Inventory/> },
             {path: '/addproduct', element: <AddProduct/> },
             {path: '/user', element: <UserMangementAdmin/> },

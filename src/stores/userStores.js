@@ -30,7 +30,7 @@ const useUserStore = create(persist((set, get) => ({
 
 }), {
     name: 'userState',
-    storage: createJSONStorage(() => localStorage)
+    // storage: createJSONStorage(() => sessionStorage)
 })
 
 )

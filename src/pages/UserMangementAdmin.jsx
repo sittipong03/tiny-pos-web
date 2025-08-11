@@ -37,7 +37,7 @@ function UserMangementAdmin() {
     const hdlCloseRegister = () => {
         // console.log('dialog close...')
         setSelectUser({})
-        document.getElementById('editUser-form').close()
+        document.getElementById('registerUser-form').close()
 
     }
 
@@ -89,10 +89,7 @@ function UserMangementAdmin() {
                                         <tr className=" h-[50px] hover:bg-pjgreen-50  hover:cursor-pointer" key={item.id}
                                             onClick={() => (hdlRowclick(item))}>
                                             <td>{index + 1}</td>
-                                            <td><button>
-                                                {item.firstName}
-                                            </button>
-                                            </td>
+                                            <td>{item.firstName}</td>
                                             <td>{item.lastName}</td>
                                             <td>{item.userName}</td>
                                             <td>{item.phoneNumber.replace(/^(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')}</td>

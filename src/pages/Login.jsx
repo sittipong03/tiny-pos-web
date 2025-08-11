@@ -6,7 +6,6 @@ import CameraScaner from "../components/CameraScaner"
 function Login() {
 
     const login = useUserStore(state => state.login)
-    const location = useUserStore(state => state.location)
 
     const { handleSubmit, register, formState: { errors, isSubmitting } } = useForm({})
 

@@ -17,10 +17,10 @@ function SideBarAdmin() {
                         <CustomerIcon className="w-3/5" />
                         <div className="text-sm">Customer</div>
                     </Link>
-                    <Link to='/category' className="flex flex-col items-center text-pjblue-50 hover:cursor-pointer hover:opacity-60">
+                    {/* <Link to='/category' className="flex flex-col items-center text-pjblue-50 hover:cursor-pointer hover:opacity-60">
                         <CategoryIcon className="w-3/5" />
                         <div className="text-sm">Category</div>
-                    </Link>
+                    </Link> */}
                     <Link to='/inventory' className="flex flex-col items-center text-pjblue-50 hover:cursor-pointer hover:opacity-60">
                         <InventoryIcon className="w-3/5" />
                         <div className="text-sm">Inventory</div>

@@ -14,9 +14,7 @@ function AdminRegisterUser({ user, registerForm, setRefreshTable }) {
 
 
     // console.log("from modal")
-    const { handleSubmit, register, formState: { errors, isSubmitting }, reset, watch } = useForm({
-        resolver: yupResolver(registerForm ? registerUserSchema : updateUserSchema),
-    })
+    const { handleSubmit, register, formState: { errors, isSubmitting }, reset, watch } = useForm({})
 
     useEffect(() => {
         if (user) {
@@ -94,6 +92,7 @@ function AdminRegisterUser({ user, registerForm, setRefreshTable }) {
                 toast.success("Register user success")
 
             } catch (error) {
+                console.log(error)
 
             }
 
